@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng Dụng Tập Luyện - Có Hình Ảnh JPG</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #e9ecef; color: #333; padding-bottom: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; min-height: 100vh; box-shadow: 0 0 10px rgba(0,0,0,0.1); position: relative; }
+        header { background: var(--dark-color); color: white; text-align: center; padding: 15px; font-size: 20px; font-weight: bold; }
+        .screen { display: none; padding: 20px; }
+        .screen.active { display: block; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 15px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; transition: 0.2s; }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-danger { background: var(--danger-color); color: white; }
+        
+        /* Cấu hình bảng Excel */
+        .table-responsive { overflow-x: auto; margin-bottom: 20px; border: 1px solid #dee2e6; }
+        table { width: 100%; border-collapse: collapse; background: white; font-size: 14px; min-width: 450px; }
+        th, td { border: 1px solid #dee2e6; padding: 10px; text-align: center; vertical-align: middle; }
+        th { background: #f1f3f5; font-weight: bold; }
+        input[type="number"], select { width: 100%; padding: 5px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; }
+        
+        /* Định dạng ảnh nhỏ trong bảng Quản Lý */
+        .img-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; display: block; margin: 0 auto; }
+        
+        /* Màn hình tập luyện chính */
+        .workout-header { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 15px; color: var(--primary-color); }
+        
+        /* Khung hiển thị ảnh lớn khi đang tập */
+        .workout-img-container { width: 100%; height: 250px; background: #eee; border-radius: 8px; overflow: hidden; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc; }
+        .workout-img-main { width: 100%; height: 100%; object-fit: cover; }
+        .workout-img-placeholder { font-weight: bold; font-size: 16px; color: #888; }
+
+        .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .dash-card { background: var(--light-color); border: 2px solid #dee2e6; border-radius: 8px; padding: 10px; text-align: center; }
+        .dash-card .title { font-size: 12px; color: #666; font-weight: bold; text-transform: uppercase; }
+        .dash-card .value { font-size: 28px; font-weight: bold; color: var(--dark-color); margin-top: 5px; }
+        .dash-card.highlight { border-color: var(--danger-color); background: #fff5f5; }
+        .dash-card.highlight .value { color: var(--danger-color); }
+        .status-text { text-align: center; font-size: 18px; font-weight: bold; color: var(--warning-color); margin: 15px 0; min-height: 27px; }
+        .rest-day { text-align: center; padding: 5px 0; color: var(--danger-color); font-size: 28px; font-weight: bold; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>WORKOUT ASSISTANT</header>
+
+    <div id="screen-main" class="screen active">
+        <div style="margin-top: 100px;">
+            <button class="btn btn-success" onclick="startWorkout()">BẮT ĐẦU TỰ TẬP LUYỆN</button>
+            <button class="btn btn-primary" onclick="switchScreen('screen-manage')">QUẢN LÝ BÀI TẬP</button>
+            <button class="btn btn-secondary" onclick="clearData()" style="font-size: 11px; padding: 5px; background: none; color: #aaa; border: none; margin-top: 30px;">Khôi phục cài đặt gốc của dữ liệu</button>
+        </div>
+    </div>
+
+    <div id="screen-manage" class="screen">
+        <h3 style="margin-bottom: 10px;">Quản Lý Bài Tập (Danh mục)</h3>
+        <div class="table-responsive">
+            <table id="table-exercises">
+                <thead>
+                    <tr><th>STT</th><th>Tên bài tập</th><th>Mã</th><th>Hình ảnh</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <h3 style="margin-bottom: 10px;">Quản Lý Lịch Tập (Excel)</h3>
+        <div class="table-responsive">
+            <table id="table-schedule">
+                <thead>
+                    <tr><th>Thứ</th><th>Mã Bài</th><th>Hiệp</th><th>Rep</th><th>Giây</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <button class="btn btn-secondary" onclick="switchScreen('screen-main')">QUAY LẠI MÀN HÌNH CHÍNH</button>
+    </div>
+
+    <div id="screen-workout" class="screen">
+        <div id="workout-content">
+            <div id="wk-name" class="workout-header">Tên bài tập</div>
+            
+            <div id="wk-img-box" class="workout-img-container"></div>
+            
+            <div class="status-text" id="wk-status">Sẵn sàng...</div>
+            <div class="dashboard">
+                <div class="dash-card"><div class="title">Số Hiệp</div><div id="wk-sets" class="value">0</div></div>
+                <div class="dash-card"><div class="title">Số Rep</div><div id="wk-reps" class="value">0</div></div>
+                <div class="dash-card highlight"><div class="title">Thời Gian</div><div id="wk-timer" class="value">0s</div></div>
+            </div>
+        </div>
+        <div id="rest-day-content" style="display:none;"><div class="rest-day">HÔM NAY NGHỈ NHÉ! 🎉</div></div>
+        <button class="btn btn-danger" id="btn-quit" onclick="quitWorkout()">QUAY VỀ</button>
+    </div>
+</div>
+
+<script>
+    // 1. ĐỊNH NGHĨA ĐƯỜNG DẪN ẢNH JPG TẠI ĐÂY
+    const defaultExercises = [
+        {stt: 1, name: "Đẩy trước", code: "DT", img: "https://lh3.googleusercontent.com/d/1SX2BW_SCve45ijQ4H_J2oYXl8T8PDTrY"},
+        {stt: 2, name: "Đẩy xuống", code: "DX", img: "https://lh3.googleusercontent.com/d/1MqPv8-k-2p1jhhrnfqwU28uObHmuZfZv"},
+        {stt: 3, name: "Đẩy lên", code: "DL", img: "https://lh3.googleusercontent.com/d/1cB5SbAtAiWuDrkBCkgjPaC4ZEYKg6mlW"},
+        {stt: 4, name: "Đan tay", code: "DC", img: "https://lh3.googleusercontent.com/d/1ncOr1o_bPi6oSIIwiUoLkmgTkNt8FcUP"},
+        {stt: 5, name: "Banh ngực", code: "BN", img: "https://lh3.googleusercontent.com/d/1eaEEEy_iWZb9zFKpI12wcXIlEnPVdVWp"}
+    ];
+
+    const defaultSchedule = [
+        {day: "Thứ 2", name: "Đẩy ngực lên", code: "DL", sets: 4, reps: 12, seconds: 5},
+        {day: "Thứ 2", name: "Đẩy ngực trước", code: "DT", sets: 4, reps: 12, seconds: 5},
+        {day: "Thứ 2", name: "Đẩy ngực dưới", code: "DX", sets: 3, reps: 12, seconds: 5},
+        {day: "Thứ 2", name: "Banh ngực", code: "BN", sets: 3, reps: 15, seconds: 5},
+        {day: "Thứ 2", name: "Đan tay chéo", code: "DC", sets: 3, reps: 15, seconds: 7},
+        {day: "Thứ 4", name: "Đẩy ngực lên", code: "DL", sets: 4, reps: 12, seconds: 5},
+        {day: "Thứ 4", name: "Banh ngực", code: "BN", sets: 4, reps: 15, seconds: 5},
+        {day: "Thứ 4", name: "Đan tay chéo", code: "DC", sets: 4, reps: 15, seconds: 7},
+        {day: "Thứ 6", name: "Đẩy ngực trước", code: "DT", sets: 4, reps: 12, seconds: 5},
+        {day: "Thứ 6", name: "Đẩy ngực dưới", code: "DX", sets: 4, reps: 12, seconds: 5},
+        {day: "Thứ 6", name: "Banh ngực", code: "BN", sets: 3, reps: 15, seconds: 5},
+        {day: "Thứ 6", name: "Đan tay chéo", code: "DC", sets: 3, reps: 15, seconds: 7}
+    ];
+
+    let exercises = JSON.parse(localStorage.getItem('exercises')) || defaultExercises;
+    let schedule = JSON.parse(localStorage.getItem('schedule')) || defaultSchedule;
+
+    if (!localStorage.getItem('exercises') || !localStorage.getItem('schedule')) {
+        localStorage.setItem('exercises', JSON.stringify(exercises));
+        localStorage.setItem('schedule', JSON.stringify(schedule));
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        if(screenId === 'screen-manage') renderManagement();
+    }
+
+    // 2. HIỂN THỊ ẢNH TRONG BẢNG QUẢN LÝ
+    function renderManagement() {
+        const exBody = document.querySelector('#table-exercises tbody');
+        exBody.innerHTML = exercises.map(ex => `
+            <tr>
+                <td>${ex.stt}</td>
+                <td><b>${ex.name}</b></td>
+                <td><span style="background:#eee; padding:2px 6px; border-radius:4px;">${ex.code}</span></td>
+                <td><img src="${ex.img}" class="img-thumb" alt="Lỗi ảnh" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'50\'><rect width=\'50\' height=\'50\' fill=\'%23ccc\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23666\'>No img</text></svg>';"></td>
+            </tr>
+        `).join('');
+
+        const schedBody = document.querySelector('#table-schedule tbody');
+        schedBody.innerHTML = '';
+        let currentDay = "";
+        
+        schedule.forEach((item, index) => {
+            let row = document.createElement('tr');
+            let dayCell = '';
+            if(item.day !== currentDay) {
+                currentDay = item.day;
+                let rowSpan = schedule.filter(s => s.day === currentDay).length;
+                dayCell = `<td rowspan="${rowSpan}" style="font-weight:bold; background:#e8f4fd;">${item.day}</td>`;
+            }
+            let selectOptions = exercises.map(ex => `<option value="${ex.code}" ${ex.code === item.code ? 'selected' : ''}>${ex.code}</option>`).join('');
+
+            row.innerHTML = `
+                ${dayCell}
+                <td><select class="change-trigger" data-idx="${index}" data-field="code">${selectOptions}</select></td>
+                <td><input type="number" class="change-trigger" data-idx="${index}" data-field="sets" value="${item.sets}"></td>
+                <td><input type="number" class="change-trigger" data-idx="${index}" data-field="reps" value="${item.reps}"></td>
+                <td><input type="number" class="change-trigger" data-idx="${index}" data-field="seconds" value="${item.seconds}"></td>
+            `;
+            schedBody.appendChild(row);
+        });
+
+        document.querySelectorAll('.change-trigger').forEach(el => {
+            el.addEventListener('change', (e) => {
+                const idx = e.target.getAttribute('data-idx');
+                const field = e.target.getAttribute('data-field');
+                let val = e.target.value;
+                
+                if(field === 'code') {
+                    schedule[idx].code = val;
+                    let ex = exercises.find(itemEx => itemEx.code === val);
+                    schedule[idx].name = ex ? ex.name : "";
+                } else {
+                    schedule[idx][field] = parseInt(val) || 0;
+                }
+                localStorage.setItem('schedule', JSON.stringify(schedule));
+            });
+        });
+    }
+
+    let workoutTimer = null;
+    let currentCombo = [];
+    let currentExerciseIndex = 0;
+    let cSets, cReps, cSeconds, initSeconds, initReps;
+
+    function startWorkout() {
+        switchScreen('screen-workout');
+        const dayOfWeek = new Date().getDay();
+        const dayMap = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+        const todayStr = dayMap[dayOfWeek];
+
+        if(["Thứ 3", "Thứ 5", "Thứ 7", "Chủ nhật"].includes(todayStr)) {
+            document.getElementById('workout-content').style.display = 'none';
+            document.getElementById('rest-day-content').style.display = 'block';
+            document.getElementById('btn-quit').innerText = "QUAY VỀ MÀN HÌNH CHÍNH";
+            return;
+        }
+
+        document.getElementById('workout-content').style.display = 'block';
+        document.getElementById('rest-day-content').style.display = 'none';
+        document.getElementById('btn-quit').innerText = "DỪNG TẬP & QUAY VỀ";
+
+        currentCombo = schedule.filter(s => s.day === todayStr);
+        currentExerciseIndex = 0;
+
+        if(currentCombo.length === 0) {
+            alert("Lịch tập ngày hôm nay chưa được cấu hình dữ liệu!");
+            quitWorkout();
+            return;
+        }
+        loadExercise();
+    }
+
+    // 3. LOAD ẢNH TRONG MÀN HÌNH CHẠY TẬP LUYỆN
+    function loadExercise() {
+        if(currentExerciseIndex >= currentCombo.length) {
+            document.getElementById('wk-name').innerText = "KẾT THÚC! 🎉";
+            document.getElementById('wk-img-box').innerHTML = "<div class='workout-img-placeholder'>🏆 HOÀN THÀNH XUẤT SẮC</div>";
+            document.getElementById('wk-status').innerText = "Chúc mừng bạn đã hoàn thành combo bài tập hôm nay!";
+            document.getElementById('wk-sets').innerText = "-";
+            document.getElementById('wk-reps').innerText = "-";
+            document.getElementById('wk-timer').innerText = "-";
+            document.getElementById('btn-quit').innerText = "QUAY VỀ";
+            return;
+        }
+
+        let ex = currentCombo[currentExerciseIndex];
+        let originalEx = exercises.find(e => e.code === ex.code);
+
+        document.getElementById('wk-name').innerText = ex.name || (originalEx ? originalEx.name : "Bài tập");
+        
+        // Đưa thẻ <img> vào box hình ảnh
+        if(originalEx && originalEx.img) {
+            document.getElementById('wk-img-box').innerHTML = `<img src="${originalEx.img}" class="workout-img-main" alt="Hình ảnh bài tập" onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\"workout-img-placeholder\">⚠️ Không tìm thấy file ảnh trong thư mục img/</div>';">`;
+        } else {
+            document.getElementById('wk-img-box').innerHTML = "<div class='workout-img-placeholder'>🏋️‍♂️ Không có ảnh</div>";
+        }
+
+        document.getElementById('wk-status').innerText = "Đang tập...";
+
+        cSets = ex.sets; cReps = ex.reps; cSeconds = ex.seconds;
+        initReps = ex.reps; initSeconds = ex.seconds;
+
+        updateDashboard();
+        runCountdown();
+    }
+
+    function updateDashboard() {
+        document.getElementById('wk-sets').innerText = cSets;
+        document.getElementById('wk-reps').innerText = cReps;
+        document.getElementById('wk-timer').innerText = cSeconds + "s";
+    }
+
+    function runCountdown() {
+        clearInterval(workoutTimer);
+        workoutTimer = setInterval(() => {
+            if (cSeconds > 0) {
+                cSeconds--;
+                updateDashboard();
+            } 
+            if (cSeconds === 0) {
+                clearInterval(workoutTimer);
+                cReps--;
+                updateDashboard();
+
+                if (cReps > 0) {
+                    cSeconds = initSeconds;
+                    updateDashboard();
+                    runCountdown();
+                } else {
+                    runRestBetweenSets();
+                }
+            }
+        }, 1000);
+    }
+
+    function runRestBetweenSets() {
+        let restTime = 10;
+        document.getElementById('wk-status').innerText = "Nghỉ giữa hiệp (10s)...";
+        document.getElementById('wk-timer').innerText = restTime + "s";
+
+        workoutTimer = setInterval(() => {
+            restTime--;
+            document.getElementById('wk-timer').innerText = restTime + "s";
+
+            if(restTime === 0) {
+                clearInterval(workoutTimer);
+                cSets--;
+                if(cSets > 0) {
+                    cReps = initReps;
+                    cSeconds = initSeconds;
+                    document.getElementById('wk-status').innerText = "Đang tập...";
+                    updateDashboard();
+                    runCountdown();
+                } else {
+                    runRestBetweenExercises();
+                }
+            }
+        }, 1000);
+    }
+
+    function runRestBetweenExercises() {
+        let restTime = 60;
+        document.getElementById('wk-status').innerText = "Đổi bài! Nghỉ ngơi 60s...";
+        document.getElementById('wk-timer').innerText = restTime + "s";
+
+        workoutTimer = setInterval(() => {
+            restTime--;
+            document.getElementById('wk-timer').innerText = restTime + "s";
+
+            if(restTime === 0) {
+                clearInterval(workoutTimer);
+                currentExerciseIndex++;
+                loadExercise();
+            }
+        }, 1000);
+    }
+
+    function quitWorkout() {
+        clearInterval(workoutTimer);
+        switchScreen('screen-main');
+    }
+
+    function clearData() {
+        localStorage.clear();
+        alert("Đã reset bộ nhớ về trạng thái ban đầu!");
+        location.reload();
+    }
+</script>
+</body>
+</html>
