@@ -108,24 +108,45 @@
 </div>
 
 <script>
-    // 1. ĐỊNH NGHĨA ĐƯỜNG DẪN ẢNH JPG TẠI ĐÂY
+    // 1. ĐỊNH NGHĨA ĐƯỜNG DẪN ẢNH TẠI ĐÂY (Đã thêm 4 bài tập bụng mới vào danh mục)
     const defaultExercises = [
         {stt: 1, name: "Đẩy trước", code: "DT", img: "https://lh3.googleusercontent.com/d/1SX2BW_SCve45ijQ4H_J2oYXl8T8PDTrY"},
         {stt: 2, name: "Đẩy xuống", code: "DX", img: "https://lh3.googleusercontent.com/d/1MqPv8-k-2p1jhhrnfqwU28uObHmuZfZv"},
         {stt: 3, name: "Đẩy lên", code: "DL", img: "https://lh3.googleusercontent.com/d/1cB5SbAtAiWuDrkBCkgjPaC4ZEYKg6mlW"},
         {stt: 4, name: "Đan tay", code: "DC", img: "https://lh3.googleusercontent.com/d/1ncOr1o_bPi6oSIIwiUoLkmgTkNt8FcUP"},
-        {stt: 5, name: "Banh ngực", code: "BN", img: "https://lh3.googleusercontent.com/d/1eaEEEy_iWZb9zFKpI12wcXIlEnPVdVWp"}
+        {stt: 5, name: "Banh ngực", code: "BN", img: "https://lh3.googleusercontent.com/d/1eaEEEy_iWZb9zFKpI12wcXIlEnPVdVWp"},
+        // 4 Bài tập bụng bổ sung (Bạn có thể thay link ảnh Google Drive của bạn vào phần img bên dưới)
+        {stt: 6, name: "Bài tập bụng CLN", code: "CLN", img: "https://lh3.googleusercontent.com/d/1A0b-nNP0Li4jkEfbq6v6pQ02vq6t-d7S"},
+        {stt: 7, name: "Bài tập bụng NG", code: "NG", img: "https://lh3.googleusercontent.com/d/1GL5s803JLJW_mdQrpjLkSe98aQCrkdUE"},
+        {stt: 8, name: "Bài tập bụng SB", code: "SB", img: "https://lh3.googleusercontent.com/d/1XjFJ7ZDc1jOsTEb7qSqEipU_7gs7OjYq"},
+        {stt: 9, name: "Bài tập bụng BN", code: "BN_BUG", img: "https://lh3.googleusercontent.com/d/1Uu1b_7ZaLPesL3G1KFWIIhMQPLJo7BCq"} 
+        // Lưu ý: Đổi mã bài banh ngực bụng thành BN_BUG để tránh trùng mã "BN" (Banh ngực) ở trên
     ];
 
+    // Cập nhật lịch tập chi tiết Thứ 2, 3, 4, 5, 6
     const defaultSchedule = [
         {day: "Thứ 2", name: "Đẩy ngực lên", code: "DL", sets: 4, reps: 12, seconds: 5},
         {day: "Thứ 2", name: "Đẩy ngực trước", code: "DT", sets: 4, reps: 12, seconds: 5},
         {day: "Thứ 2", name: "Đẩy ngực dưới", code: "DX", sets: 3, reps: 12, seconds: 5},
         {day: "Thứ 2", name: "Banh ngực", code: "BN", sets: 3, reps: 15, seconds: 5},
         {day: "Thứ 2", name: "Đan tay chéo", code: "DC", sets: 3, reps: 15, seconds: 7},
+        
+        // Lịch tập Thứ 3 (Tập Bụng - 1 Set, 50 Rep, 2 Giây)
+        {day: "Thứ 3", name: "Bài tập bụng CLN", code: "CLN", sets: 1, reps: 50, seconds: 2},
+        {day: "Thứ 3", name: "Bài tập bụng NG", code: "NG", sets: 1, reps: 50, seconds: 2},
+        {day: "Thứ 3", name: "Bài tập bụng SB", code: "SB", sets: 1, reps: 50, seconds: 2},
+        {day: "Thứ 3", name: "Bài tập bụng BN", code: "BN_BUG", sets: 1, reps: 50, seconds: 2},
+        
         {day: "Thứ 4", name: "Đẩy ngực lên", code: "DL", sets: 4, reps: 12, seconds: 5},
         {day: "Thứ 4", name: "Banh ngực", code: "BN", sets: 4, reps: 15, seconds: 5},
         {day: "Thứ 4", name: "Đan tay chéo", code: "DC", sets: 4, reps: 15, seconds: 7},
+        
+        // Lịch tập Thứ 5 (Tập Bụng - 1 Set, 50 Rep, 2 Giây)
+        {day: "Thứ 5", name: "Bài tập bụng CLN", code: "CLN", sets: 1, reps: 50, seconds: 2},
+        {day: "Thứ 5", name: "Bài tập bụng NG", code: "NG", sets: 1, reps: 50, seconds: 2},
+        {day: "Thứ 5", name: "Bài tập bụng SB", code: "SB", sets: 1, reps: 50, seconds: 2},
+        {day: "Thứ 5", name: "Bài tập bụng BN", code: "BN_BUG", sets: 1, reps: 50, seconds: 2},
+        
         {day: "Thứ 6", name: "Đẩy ngực trước", code: "DT", sets: 4, reps: 12, seconds: 5},
         {day: "Thứ 6", name: "Đẩy ngực dưới", code: "DX", sets: 4, reps: 12, seconds: 5},
         {day: "Thứ 6", name: "Banh ngực", code: "BN", sets: 3, reps: 15, seconds: 5},
@@ -146,7 +167,6 @@
         if(screenId === 'screen-manage') renderManagement();
     }
 
-    // 2. HIỂN THỊ ẢNH TRONG BẢNG QUẢN LÝ
     function renderManagement() {
         const exBody = document.querySelector('#table-exercises tbody');
         exBody.innerHTML = exercises.map(ex => `
@@ -211,7 +231,8 @@
         const dayMap = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
         const todayStr = dayMap[dayOfWeek];
 
-        if(["Thứ 3", "Thứ 5", "Thứ 7", "Chủ nhật"].includes(todayStr)) {
+        // Đã bỏ "Thứ 3" và "Thứ 5" ra khỏi danh sách ngày nghỉ
+        if(["Thứ 7", "Chủ nhật"].includes(todayStr)) {
             document.getElementById('workout-content').style.display = 'none';
             document.getElementById('rest-day-content').style.display = 'block';
             document.getElementById('btn-quit').innerText = "QUAY VỀ MÀN HÌNH CHÍNH";
@@ -233,7 +254,6 @@
         loadExercise();
     }
 
-    // 3. LOAD ẢNH TRONG MÀN HÌNH CHẠY TẬP LUYỆN
     function loadExercise() {
         if(currentExerciseIndex >= currentCombo.length) {
             document.getElementById('wk-name').innerText = "KẾT THÚC! 🎉";
@@ -251,7 +271,6 @@
 
         document.getElementById('wk-name').innerText = ex.name || (originalEx ? originalEx.name : "Bài tập");
         
-        // Đưa thẻ <img> vào box hình ảnh
         if(originalEx && originalEx.img) {
             document.getElementById('wk-img-box').innerHTML = `<img src="${originalEx.img}" class="workout-img-main" alt="Hình ảnh bài tập" onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\"workout-img-placeholder\">⚠️ Không tìm thấy file ảnh trong thư mục img/</div>';">`;
         } else {
